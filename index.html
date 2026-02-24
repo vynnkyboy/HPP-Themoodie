@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>HPP Dimsum • Kalkulator Profesional</title>
+    
+    <!-- Fonts & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <!-- Styles -->
+    <link rel="stylesheet" href="styles.css">
+    
+    <!-- Manifest -->
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icons/icon-192.png">
+    <meta name="theme-color" content="#8B5CF6">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Glassmorphism Header -->
+        <header class="glass-header">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-dumpling"></i>
+                    <h1>HPP Dimsum<span class="badge">Pro</span></h1>
+                </div>
+                <p class="subtitle">Hitung HPP & Harga Jual dengan Presisi</p>
+            </div>
+            
+            <!-- Currency Badge -->
+            <div class="currency-badge">
+                <i class="fas fa-coins"></i>
+                <span>IDR</span>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Tab Navigation Modern -->
+            <div class="tab-nav">
+                <button class="tab-btn active" onclick="showTab('produksi')">
+                    <i class="fas fa-utensils"></i>
+                    <span>Produksi</span>
+                </button>
+                <button class="tab-btn" onclick="showTab('database')">
+                    <i class="fas fa-database"></i>
+                    <span>Database</span>
+                </button>
+                <button class="tab-btn" onclick="showTab('hitung')">
+                    <i class="fas fa-calculator"></i>
+                    <span>Kalkulator</span>
+                </button>
+                <button class="tab-btn" onclick="showTab('laporan')">
+                    <i class="fas fa-chart-bar"></i>
+                    <span>Laporan</span>
+                </button>
+            </div>
+
+            <!-- Tab 1: Produksi -->
+            <div id="produksi" class="tab-pane active">
+                <!-- Data Produksi Card -->
+                <div class="card glass-card" data-aos="fade-up">
+                    <div class="card-header">
+                        <i class="fas fa-clipboard-list"></i>
+                        <h2>Data Produksi</h2>
+                    </div>
+                    
+                    <div class="card-body">
+                        <div class="input-group">
+                            <label>
+                                <i class="fas fa-tag"></i>
+                                Nama Produk
+                            </label>
+                            <input type="text" id="namaProduk" value="Dimsum Ayam Spesial" placeholder="Masukkan nama produk">
+                        </div>
+                        
+                        <div class="input-row">
+                            <div class="input-group">
+                                <label>
+                                    <i class="fas fa-hashtag"></i>
+                                    Jumlah (pcs)
+                                </label>
+                                <input type="number" id="jumlahProduksi" value="50" min="1" class="rupiah-input">
+                            </div>
+                            
+                            <div class="input-group">
+                                <label>
+                                    <i class="fas fa-calendar"></i>
+                                    Tanggal
+                                </label>
+                                <input type="date" id="tanggalProduksi">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bahan Baku Card -->
+                <div class="card glass-card" data-aos="fade-up" data-aos-delay="100">
+                    <div class="card-header">
+                        <i class="fas fa-drumstick-bite"></i>
+                        <h2>Bahan Baku</h2>
+                        <span class="badge-counter" id="bahanCounter">0 item</span>
+                    </div>
+                    
+                    <div class="card-body">
+                        <div id="bahanContainer" class="dynamic-list"></div>
+                        
+                        <button class="btn-add" onclick="tambahBahan()">
+                            <i class="fas fa-plus-circle"></i>
+                            Tambah Bahan
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Overhead Card -->
+                <div class="card glass-card" data-aos="fade-up" data-aos-delay="200">
+                    <div class="card-header">
+                        <i class="fas fa-bolt"></i>
+                        <h2>Biaya Overhead</h2>
+                        <span class="badge-counter" id="overheadCounter">0 item</span>
+                    </div>
+                    
+                    <div class="card-body">
+                        <div id="overheadContainer" class="dynamic-list"></div>
+                        
+                        <button class="btn-add" onclick="tambahOverhead()">
+                            <i class="fas fa-plus-circle"></i>
+                            Tambah Overhead
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Action Button -->
+                <button class="btn-primary btn-large" onclick="hitungHPP()">
+                    <i class="fas fa-chart-line"></i>
+                    Hitung HPP Sekarang
+                </button>
+            </div>
+
+            <!-- Tab 2: Database Bahan -->
+            <div id="database" class="tab-pane">
+                <div class="card glass-card">
+                    <div class="card-header">
+                        <i class="fas fa-database"></i>
+                        <h2>Database Bahan Baku</h2>
+                        <button class="btn-icon" onclick="tambahBahanDatabase()">
+                            <i class="fas fa-plus"></i>
+                        </button>
+                    </div>
+                    
+                    <div class="card-body">
+                        <div class="search-box">
+                            <i class="fas fa-search"></i>
+                            <input type="text" id="searchDatabase" placeholder="Cari bahan..." onkeyup="searchBahan()">
+                        </div>
+                        
+                        <div class="table-responsive">
+                            <table class="modern-table">
+                                <thead>
+                                    <tr>
+                                        <th>Kode</th>
+                                        <th>Nama Bahan</th>
+                                        <th>Satuan</th>
+                                        <th>Harga</th>
+                                        <th>Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="databaseBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Statistik Cepat -->
+                <div class="stats-grid">
+                    <div class="stat-card glass-card">
+                        <i class="fas fa-boxes"></i>
+                        <div>
+                            <span class="stat-label">Total Bahan</span>
+                            <span class="stat-value" id="totalBahanDb">0</span>
+                        </div>
+                    </div>
+                    <div class="stat-card glass-card">
+                        <i class="fas fa-money-bill-wave"></i>
+                        <div>
+                            <span class="stat-label">Nilai Inventory</span>
+                            <span class="stat-value" id="totalNilaiInventory">Rp 0</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 3: Kalkulator & Hasil -->
+            <div id="hitung" class="tab-pane">
+                <div class="result-card glass-card premium-result" id="hasilCard" style="display: none;">
+                    <!-- Header Hasil -->
+                    <div class="result-header">
+                        <div class="result-icon">
+                            <i class="fas fa-file-invoice"></i>
+                        </div>
+                        <div>
+                            <h2>Hasil Perhitungan HPP</h2>
+                            <p id="resultDate"></p>
+                        </div>
+                    </div>
+                    
+                    <!-- Ringkasan Biaya -->
+                    <div class="summary-grid">
+                        <div class="summary-item">
+                            <span class="summary-label">Total Bahan</span>
+                            <span class="summary-value" id="totalBahan">Rp 0</span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="summary-label">Total Overhead</span>
+                            <span class="summary-value" id="totalOverhead">Rp 0</span>
+                        </div>
+                        <div class="summary-item total">
+                            <span class="summary-label">Total Modal</span>
+                            <span class="summary-value" id="totalModal">Rp 0</span>
+                        </div>
+                    </div>
+                    
+                    <!-- HPP Utama -->
+                    <div class="hpp-main">
+                        <div class="hpp-box">
+                            <span class="hpp-label">HPP per Pcs</span>
+                            <span class="hpp-value" id="hppPerPcs">Rp 0</span>
+                            <span class="hpp-note">Modal per biji</span>
+                        </div>
+                        <div class="produksi-box">
+                            <span class="produksi-label">Jumlah Produksi</span>
+                            <span class="produksi-value" id="hasilJumlah">0 pcs</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Margin Setting -->
+                    <div class="margin-section">
+                        <label>Margin Keuntungan</label>
+                        <div class="margin-input-group">
+                            <input type="range" id="marginSlider" min="0" max="200" value="30" step="5" oninput="updateMargin()">
+                            <div class="margin-value">
+                                <input type="number" id="margin" value="30" min="0" max="200" onchange="hitungHargaJual()">
+                                <span>%</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Harga Jual -->
+                    <div class="harga-jual-section" id="hargaJualContainer" style="display: none;">
+                        <div class="harga-jual-card">
+                            <div class="harga-jual-item">
+                                <span>Harga Jual Teoritis</span>
+                                <span class="harga-teoritis" id="hargaJual">Rp 0</span>
+                            </div>
+                            <div class="harga-jual-item highlight">
+                                <span>Harga Jual (Pembulatan)</span>
+                                <span class="harga-final" id="hargaJualBulat">Rp 0</span>
+                            </div>
+                            <div class="profit-info">
+                                <i class="fas fa-chart-line"></i>
+                                <span>Estimasi Profit: <span id="estimasiProfit">Rp 0</span> (<span id="estimasiPersen">30</span>%)</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Tombol Aksi -->
+                    <div class="result-actions">
+                        <button class="btn-secondary" onclick="simpanHasil()">
+                            <i class="fas fa-save"></i> Simpan
+                        </button>
+                        <button class="btn-secondary" onclick="bagikanHasil()">
+                            <i class="fas fa-share-alt"></i> Bagikan
+                        </button>
+                        <button class="btn-primary" onclick="resetPerhitungan()">
+                            <i class="fas fa-redo-alt"></i> Hitung Ulang
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Placeholder jika belum ada hasil -->
+                <div class="empty-state" id="emptyState">
+                    <i class="fas fa-calculator"></i>
+                    <h3>Belum Ada Hasil Perhitungan</h3>
+                    <p>Hitung HPP produk Anda di tab Produksi</p>
+                    <button class="btn-primary" onclick="showTab('produksi')">
+                        <i class="fas fa-arrow-left"></i> Mulai Hitung
+                    </button>
+                </div>
+            </div>
+
+            <!-- Tab 4: Laporan -->
+            <div id="laporan" class="tab-pane">
+                <div class="card glass-card">
+                    <div class="card-header">
+                        <i class="fas fa-history"></i>
+                        <h2>Riwayat Perhitungan</h2>
+                        <button class="btn-icon" onclick="hapusSemuaRiwayat()">
+                            <i class="fas fa-trash-alt"></i>
+                        </button>
+                    </div>
+                    
+                    <div class="card-body">
+                        <div id="riwayatContainer">
+                            <!-- Riwayat akan diisi JS -->
+                        </div>
+                        
+                        <div class="empty-state small" id="emptyRiwayat" style="display: flex;">
+                            <i class="fas fa-history"></i>
+                            <p>Belum ada riwayat perhitungan</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Grafik Sederhana -->
+                <div class="card glass-card">
+                    <div class="card-header">
+                        <i class="fas fa-chart-pie"></i>
+                        <h2>Analisis Biaya</h2>
+                    </div>
+                    <div class="card-body">
+                        <canvas id="biayaChart" width="400" height="200"></canvas>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Bottom Navigation -->
+        <nav class="bottom-nav">
+            <button class="nav-item active" onclick="showTab('produksi')">
+                <i class="fas fa-utensils"></i>
+                <span>Produksi</span>
+            </button>
+            <button class="nav-item" onclick="showTab('database')">
+                <i class="fas fa-database"></i>
+                <span>Database</span>
+            </button>
+            <button class="nav-item" onclick="showTab('hitung')">
+                <i class="fas fa-calculator"></i>
+                <span>Kalkulator</span>
+            </button>
+            <button class="nav-item" onclick="showTab('laporan')">
+                <i class="fas fa-chart-bar"></i>
+                <span>Laporan</span>
+            </button>
+        </nav>
+
+        <!-- Install Prompt -->
+        <div class="install-prompt" id="installPrompt">
+            <div class="install-content">
+                <i class="fas fa-dumpling"></i>
+                <div class="install-text">
+                    <strong>Install Aplikasi HPP Dimsum</strong>
+                    <small>Akses lebih cepat, bisa offline!</small>
+                </div>
+                <button class="btn-primary" onclick="installPWA()">Install</button>
+                <button class="btn-close" onclick="closeInstallPrompt()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+        </div>
+        
+        <!-- Toast Notification -->
+        <div class="toast-notification" id="toast">
+            <i class="fas fa-check-circle"></i>
+            <span id="toastMessage">Berhasil disimpan!</span>
+        </div>
+    </div>
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Main Script -->
+    <script src="app.js"></script>
+</body>
+</html>
